@@ -1,0 +1,53 @@
+{
+  "comment": "Локальная таблица соответствий «поставщик + артикул поставщика → номенклатура 1С + базовая единица». В демо-1 артикул AS-901 отличается от внутреннего кода INT-001 и сопоставляется однозначно.",
+  "items": [
+    {
+      "seller_inn": "0077234562",
+      "seller_article": "AS-901",
+      "nomenclature_key": "c0000000-0000-4000-8000-000000000001",
+      "nomenclature_code": "INT-001",
+      "nomenclature_name": "Кабель силовой ВВГнг 3×2,5 (Демо)",
+      "unit": "шт."
+    },
+    {
+      "seller_inn": "0077234562",
+      "seller_article": "AS-902",
+      "nomenclature_key": "c0000000-0000-4000-8000-000000000002",
+      "nomenclature_code": "INT-002",
+      "nomenclature_name": "Щит распределительный ЩР-24 (Демо)",
+      "unit": "шт."
+    },
+    {
+      "seller_inn": "0077234562",
+      "seller_article": "AS-903",
+      "nomenclature_key": "c0000000-0000-4000-8000-000000000003",
+      "nomenclature_code": "INT-003",
+      "nomenclature_name": "Автомат защиты C16 (Демо)",
+      "unit": "шт."
+    },
+    {
+      "seller_inn": "0077234562",
+      "seller_article": "AS-904",
+      "nomenclature_key": "c0000000-0000-4000-8000-000000000004",
+      "nomenclature_code": "INT-004",
+      "nomenclature_name": "Коробка распределительная IP54 (Демо)",
+      "unit": "шт."
+    },
+    {
+      "seller_inn": "0077345671",
+      "seller_article": "BS-501",
+      "nomenclature_key": "c0000000-0000-4000-8000-000000000005",
+      "nomenclature_code": "INT-005",
+      "nomenclature_name": "Лоток кабельный 100×50 (Демо)",
+      "unit": "шт."
+    },
+    {
+      "seller_inn": "0077345671",
+      "seller_article": "BS-502",
+      "nomenclature_key": "c0000000-0000-4000-8000-000000000006",
+      "nomenclature_code": "INT-006",
+      "nomenclature_name": "Крышка лотка 100 (Демо)",
+      "unit": "шт."
+    }
+  ]
+}

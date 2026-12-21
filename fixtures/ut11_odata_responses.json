@@ -1,0 +1,330 @@
+{
+  "profile": "Синтетический профиль 1С:УТ 11.5 (OData v3, JSON, только чтение). Данные вымышленные.",
+  "base_url": "http://ut11-demo.local/ut11_demo/odata/standard.odata",
+  "organization": {
+    "ref_key": "a0000000-0000-4000-8000-000000000001",
+    "name": "ООО «Гамма-Логистика (Демо)»",
+    "inn": "0077123453",
+    "kpp": "007701001"
+  },
+  "responses": [
+    {
+      "name": "counterparty_alfa_demo",
+      "entity_set": "Catalog_Контрагенты",
+      "query": {
+        "$format": "json",
+        "$filter": "ИНН eq '0077234562' and DeletionMark eq false",
+        "$top": "2"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Catalog_Контрагенты",
+        "value": [
+          {
+            "odata.type": "StandardODATA.Catalog_Контрагенты",
+            "Ref_Key": "a0000000-0000-4000-8000-000000000011",
+            "Description": "ООО «Альфа-Снаб (Демо)»",
+            "ИНН": "0077234562",
+            "КПП": "007702001",
+            "DeletionMark": false,
+            "IsFolder": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "counterparty_beta_demo",
+      "entity_set": "Catalog_Контрагенты",
+      "query": {
+        "$format": "json",
+        "$filter": "ИНН eq '0077345671' and DeletionMark eq false",
+        "$top": "2"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Catalog_Контрагенты",
+        "value": [
+          {
+            "odata.type": "StandardODATA.Catalog_Контрагенты",
+            "Ref_Key": "a0000000-0000-4000-8000-000000000012",
+            "Description": "ООО «Бета-Поставка (Демо)»",
+            "ИНН": "0077345671",
+            "КПП": "007703001",
+            "DeletionMark": false,
+            "IsFolder": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "vat_rates_catalog",
+      "entity_set": "Catalog_СтавкиНДС",
+      "query": {
+        "$format": "json",
+        "$filter": "DeletionMark eq false",
+        "$top": "50"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Catalog_СтавкиНДС",
+        "value": [
+          {
+            "Ref_Key": "d0000000-0000-4000-8000-000000000022",
+            "Description": "НДС 22%",
+            "Ставка": "22",
+            "DeletionMark": false
+          },
+          {
+            "Ref_Key": "d0000000-0000-4000-8000-000000000020",
+            "Description": "НДС 20%",
+            "Ставка": "20",
+            "DeletionMark": false
+          },
+          {
+            "Ref_Key": "d0000000-0000-4000-8000-000000000010",
+            "Description": "НДС 10%",
+            "Ставка": "10",
+            "DeletionMark": false
+          },
+          {
+            "Ref_Key": "d0000000-0000-4000-8000-000000000005",
+            "Description": "НДС 5%",
+            "Ставка": "5",
+            "DeletionMark": false
+          },
+          {
+            "Ref_Key": "d0000000-0000-4000-8000-000000000007",
+            "Description": "НДС 7%",
+            "Ставка": "7",
+            "DeletionMark": false
+          },
+          {
+            "Ref_Key": "d0000000-0000-4000-8000-000000000000",
+            "Description": "НДС 0%",
+            "Ставка": "0",
+            "DeletionMark": false
+          },
+          {
+            "Ref_Key": "d0000000-0000-4000-8000-00000000000a",
+            "Description": "Без НДС",
+            "Ставка": "",
+            "DeletionMark": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "order_search_88",
+      "entity_set": "Document_ЗаказПоставщику",
+      "query": {
+        "$format": "json",
+        "$filter": "Организация_Key eq guid'a0000000-0000-4000-8000-000000000001' and Контрагент_Key eq guid'a0000000-0000-4000-8000-000000000011' and Number eq 'ЗП-00088' and DeletionMark eq false",
+        "$top": "2"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Document_ЗаказПоставщику",
+        "value": [
+          {
+            "odata.type": "StandardODATA.Document_ЗаказПоставщику",
+            "Ref_Key": "b0000000-0000-4000-8000-000000000088",
+            "Number": "ЗП-00088",
+            "Date": "2026-12-17T10:30:00",
+            "DeletionMark": false,
+            "Posted": true,
+            "Статус": "Подтвержден",
+            "Организация_Key": "a0000000-0000-4000-8000-000000000001",
+            "Контрагент_Key": "a0000000-0000-4000-8000-000000000011",
+            "Валюта": "RUB"
+          }
+        ]
+      }
+    },
+    {
+      "name": "order_search_89",
+      "entity_set": "Document_ЗаказПоставщику",
+      "query": {
+        "$format": "json",
+        "$filter": "Организация_Key eq guid'a0000000-0000-4000-8000-000000000001' and Контрагент_Key eq guid'a0000000-0000-4000-8000-000000000011' and Number eq 'ЗП-00089' and DeletionMark eq false",
+        "$top": "2"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Document_ЗаказПоставщику",
+        "value": [
+          {
+            "odata.type": "StandardODATA.Document_ЗаказПоставщику",
+            "Ref_Key": "b0000000-0000-4000-8000-000000000089",
+            "Number": "ЗП-00089",
+            "Date": "2026-12-18T09:15:00",
+            "DeletionMark": false,
+            "Posted": true,
+            "Статус": "Подтвержден",
+            "Организация_Key": "a0000000-0000-4000-8000-000000000001",
+            "Контрагент_Key": "a0000000-0000-4000-8000-000000000011",
+            "Валюта": "RUB"
+          }
+        ]
+      }
+    },
+    {
+      "name": "order_search_77",
+      "entity_set": "Document_ЗаказПоставщику",
+      "query": {
+        "$format": "json",
+        "$filter": "Организация_Key eq guid'a0000000-0000-4000-8000-000000000001' and Контрагент_Key eq guid'a0000000-0000-4000-8000-000000000012' and Number eq 'ЗП-00077' and DeletionMark eq false",
+        "$top": "2"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Document_ЗаказПоставщику",
+        "value": [
+          {
+            "odata.type": "StandardODATA.Document_ЗаказПоставщику",
+            "Ref_Key": "b0000000-0000-4000-8000-000000000077",
+            "Number": "ЗП-00077",
+            "Date": "2026-12-14T11:00:00",
+            "DeletionMark": false,
+            "Posted": true,
+            "Статус": "Подтвержден",
+            "Организация_Key": "a0000000-0000-4000-8000-000000000001",
+            "Контрагент_Key": "a0000000-0000-4000-8000-000000000012",
+            "Валюта": "RUB"
+          }
+        ]
+      }
+    },
+    {
+      "name": "order_by_key_88",
+      "path": "Document_ЗаказПоставщику(guid'b0000000-0000-4000-8000-000000000088')",
+      "query": {
+        "$format": "json"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Document_ЗаказПоставщику",
+        "odata.type": "StandardODATA.Document_ЗаказПоставщику",
+        "Ref_Key": "b0000000-0000-4000-8000-000000000088",
+        "Number": "ЗП-00088",
+        "Date": "2026-12-17T10:30:00",
+        "DeletionMark": false,
+        "Posted": true,
+        "Статус": "Подтвержден",
+        "Организация_Key": "a0000000-0000-4000-8000-000000000001",
+        "Контрагент_Key": "a0000000-0000-4000-8000-000000000011",
+        "Валюта": "RUB",
+        "Товары": [
+          {
+            "LineNumber": 1,
+            "Номенклатура_Key": "c0000000-0000-4000-8000-000000000001",
+            "Количество": "10",
+            "Цена": "100.00",
+            "Сумма": "1000.00",
+            "ЕдиницаИзмерения": "шт.",
+            "СтавкаНДС_Key": "d0000000-0000-4000-8000-000000000022"
+          },
+          {
+            "LineNumber": 2,
+            "Номенклатура_Key": "c0000000-0000-4000-8000-000000000002",
+            "Количество": "5",
+            "Цена": "250.00",
+            "Сумма": "1250.00",
+            "ЕдиницаИзмерения": "шт.",
+            "СтавкаНДС_Key": "d0000000-0000-4000-8000-000000000022"
+          },
+          {
+            "LineNumber": 3,
+            "Номенклатура_Key": "c0000000-0000-4000-8000-000000000003",
+            "Количество": "20",
+            "Цена": "75.00",
+            "Сумма": "1500.00",
+            "ЕдиницаИзмерения": "шт.",
+            "СтавкаНДС_Key": "d0000000-0000-4000-8000-000000000022"
+          }
+        ]
+      }
+    },
+    {
+      "name": "order_by_key_89",
+      "path": "Document_ЗаказПоставщику(guid'b0000000-0000-4000-8000-000000000089')",
+      "query": {
+        "$format": "json"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Document_ЗаказПоставщику",
+        "odata.type": "StandardODATA.Document_ЗаказПоставщику",
+        "Ref_Key": "b0000000-0000-4000-8000-000000000089",
+        "Number": "ЗП-00089",
+        "Date": "2026-12-18T09:15:00",
+        "DeletionMark": false,
+        "Posted": true,
+        "Статус": "Подтвержден",
+        "Организация_Key": "a0000000-0000-4000-8000-000000000001",
+        "Контрагент_Key": "a0000000-0000-4000-8000-000000000011",
+        "Валюта": "RUB",
+        "Товары": [
+          {
+            "LineNumber": 1,
+            "Номенклатура_Key": "c0000000-0000-4000-8000-000000000001",
+            "Количество": "10",
+            "Цена": "100.00",
+            "Сумма": "1000.00",
+            "ЕдиницаИзмерения": "шт.",
+            "СтавкаНДС_Key": "d0000000-0000-4000-8000-000000000022"
+          },
+          {
+            "LineNumber": 2,
+            "Номенклатура_Key": "c0000000-0000-4000-8000-000000000002",
+            "Количество": "4",
+            "Цена": "250.00",
+            "Сумма": "1000.00",
+            "ЕдиницаИзмерения": "шт.",
+            "СтавкаНДС_Key": "d0000000-0000-4000-8000-000000000022"
+          },
+          {
+            "LineNumber": 3,
+            "Номенклатура_Key": "c0000000-0000-4000-8000-000000000004",
+            "Количество": "3",
+            "Цена": "300.00",
+            "Сумма": "900.00",
+            "ЕдиницаИзмерения": "шт.",
+            "СтавкаНДС_Key": "d0000000-0000-4000-8000-000000000022"
+          }
+        ]
+      }
+    },
+    {
+      "name": "order_by_key_77",
+      "path": "Document_ЗаказПоставщику(guid'b0000000-0000-4000-8000-000000000077')",
+      "query": {
+        "$format": "json"
+      },
+      "body": {
+        "odata.metadata": "http://ut11-demo.local/ut11_demo/odata/standard.odata/$metadata#Document_ЗаказПоставщику",
+        "odata.type": "StandardODATA.Document_ЗаказПоставщику",
+        "Ref_Key": "b0000000-0000-4000-8000-000000000077",
+        "Number": "ЗП-00077",
+        "Date": "2026-12-14T11:00:00",
+        "DeletionMark": false,
+        "Posted": true,
+        "Статус": "Подтвержден",
+        "Организация_Key": "a0000000-0000-4000-8000-000000000001",
+        "Контрагент_Key": "a0000000-0000-4000-8000-000000000012",
+        "Валюта": "RUB",
+        "Товары": [
+          {
+            "LineNumber": 1,
+            "Номенклатура_Key": "c0000000-0000-4000-8000-000000000005",
+            "Количество": "20",
+            "Цена": "350.00",
+            "Сумма": "7000.00",
+            "ЕдиницаИзмерения": "шт.",
+            "СтавкаНДС_Key": "d0000000-0000-4000-8000-000000000022"
+          },
+          {
+            "LineNumber": 2,
+            "Номенклатура_Key": "c0000000-0000-4000-8000-000000000006",
+            "Количество": "20",
+            "Цена": "120.00",
+            "Сумма": "2400.00",
+            "ЕдиницаИзмерения": "шт.",
+            "СтавкаНДС_Key": "d0000000-0000-4000-8000-000000000022"
+          }
+        ]
+      }
+    }
+  ]
+}

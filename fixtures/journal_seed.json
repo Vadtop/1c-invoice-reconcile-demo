@@ -1,0 +1,44 @@
+{
+  "comment": "Локальный журнал проверенных счетов (демо). JRN-2026-00041 — локальный ID журнала, не Ref_Key 1С. Журнал сбрасывается к этому состоянию при каждом запуске демо.",
+  "entries": [
+    {
+      "journal_id": "JRN-2026-00041",
+      "buyer_inn": "0077123453",
+      "seller_inn": "0077345671",
+      "doc_type": "СчетНаОплату",
+      "invoice_number_raw": "УТ-00100",
+      "invoice_date_iso": "2026-12-15",
+      "currency": "RUB",
+      "vat_mode": "WITHOUT_VAT",
+      "total_base": "9400.00",
+      "total_vat": "2068.00",
+      "total_with_vat": "11468.00",
+      "lines": [
+        {
+          "line_number": 1,
+          "article": "BS-501",
+          "nomenclature_key": "c0000000-0000-4000-8000-000000000005",
+          "unit": "шт.",
+          "quantity": "20",
+          "price": "350.00",
+          "line_sum": "7000.00",
+          "vat_rate": "22",
+          "vat_amount": "1540.00"
+        },
+        {
+          "line_number": 2,
+          "article": "BS-502",
+          "nomenclature_key": "c0000000-0000-4000-8000-000000000006",
+          "unit": "шт.",
+          "quantity": "20",
+          "price": "120.00",
+          "line_sum": "2400.00",
+          "vat_rate": "22",
+          "vat_amount": "528.00"
+        }
+      ],
+      "recorded_at": "2026-12-15T12:00:00",
+      "note": "Предзагруженная запись локального журнала для проверки точного повтора"
+    }
+  ]
+}

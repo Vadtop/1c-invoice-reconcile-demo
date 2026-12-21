@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сверка PDF-счетов с заказами 1С:УТ 11.5 — интерактивное демо</title>
+<meta name="description" content="Демо автоматической сверки входящих PDF-счетов с заказами поставщику в 1С:УТ 11.5 (OData v3, только чтение). Вымышленные данные.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --slate-950: #0F172A;
+    --slate-800: #1E293B;
+    --slate-600: #475569;
+    --slate-500: #64748B;
+    --slate-200: #E2E8F0;
+    --slate-100: #F1F5F9;
+
+    --brand: #2563EB;
+    --brand-hover: #1D4ED8;
+    --brand-soft: #EFF6FF;
+
+    --ok: #059669;
+    --ok-bg: #ECFDF5;
+    --ok-line: #A7F3D0;
+
+    --warn: #D97706;
+    --warn-ink: #92400E;
+    --warn-bg: #FFFBEB;
+    --warn-line: #FDE68A;
+
+    --danger: #DC2626;
+    --danger-ink: #991B1B;
+    --danger-bg: #FEF2F2;
+    --danger-line: #FECACA;
+
+    --info: #2563EB;
+    --info-ink: #1E40AF;
+    --info-bg: #EFF6FF;
+    --info-line: #BFDBFE;
+
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", Consolas, "SFMono-Regular", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  ::selection {
+    background: #DBEAFE;
+    color: var(--slate-950);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--slate-950);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; }
+  a { color: var(--brand); text-underline-offset: 3px; }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* Тёмная сланцевая шапка — чистый финтех, без копирования других стилей */
+  .header {
+    background: var(--slate-950);
+    color: #F8FAFC;
+    border-bottom: 1px solid #1E293B;
+  }
+
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .header-row {
+    min-height: 62px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 10px 0;
+  }
+
+  .header-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .header-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #FFFFFF;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: #94A3B8;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-excel {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1E293B;
+    color: #F8FAFC;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 90ms var(--ease);
+  }
+
+  .btn-excel:hover { background: #334155; border-color: #475569; }
+  .btn-excel:active { transform: scale(0.98); }
+
+  /* Сценарии (3 счёта сверху — полная ширина для таблицы) */
+  .scenarios-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--slate-200);
+    padding: 16px 0;
+  }
+
+  .scenarios-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .sc-btn {
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--slate-200);
+    background: var(--bg);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 140ms var(--ease), background 140ms var(--ease), transform 90ms var(--ease);
+  }
+
+  .sc-btn:hover {
+    background: var(--surface);
+    border-color: #CBD5E1;
+  }
+
+  .sc-btn:active { transform: scale(0.99); }
+
+  .sc-btn.active {
+    background: var(--surface);
+    border-color: var(--slate-950);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+
+  .sc-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sc-num {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--slate-950);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sc-sum {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate-600);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sc-vendor {
+    font-size: 12.5px;
+    color: var(--slate-500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sc-foot {
+    margin-top: 4px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .c-ok { color: var(--ok); }
+  .c-warn { color: var(--warn-ink); }
+  .c-info { color: var(--info-ink); }
+  .c-danger { color: var(--danger-ink); }
+  .c-muted { color: var(--slate-500); }
+
+  /* Основная рабочая область */
+  .main {
+    padding: 22px 0 44px;
+  }
+
+  /* 3 шага проверки — мгновенное понимание за 2 секунды */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .step {
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid var(--slate-200);
+    background: var(--surface);
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .step-icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    margin-top: 1px;
+  }
+
+  .step-icon.ok { background: var(--ok-bg); color: var(--ok); }
+  .step-icon.warn { background: var(--warn-bg); color: var(--warn); }
+  .step-icon.danger { background: var(--danger-bg); color: var(--danger); }
+  .step-icon.info { background: var(--info-bg); color: var(--info); }
+  .step-icon.muted { background: var(--slate-100); color: var(--slate-500); }
+
+  .step-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate-950);
+    line-height: 1.3;
+  }
+
+  .step-desc {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--slate-500);
+    line-height: 1.35;
+  }
+
+  /* Карточка активного документа */
+  .workspace-card {
+    background: var(--surface);
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .doc-top {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--slate-200);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 20px;
+  }
+
+  .doc-top-left {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+
+  .doc-h1 {
+    margin: 0 0 5px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--slate-950);
+  }
+
+  .doc-meta {
+    margin: 0;
+    font-size: 13px;
+    color: var(--slate-500);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .doc-meta b {
+    color: var(--slate-800);
+    font-weight: 500;
+  }
+
+  .doc-top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+
+  .btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--slate-200);
+    background: var(--surface);
+    color: var(--slate-800);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 140ms var(--ease), border-color 140ms var(--ease);
+  }
+
+  .btn-pdf:hover { background: var(--slate-100); border-color: #CBD5E1; }
+
+  /* Строка вердикта и цифр (без громоздких коробок) */
+  .verdict-row {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--slate-200);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+  }
+
+  .verdict-row.ok { background: var(--ok-bg); }
+  .verdict-row.warn { background: var(--warn-bg); }
+  .verdict-row.info { background: var(--info-bg); }
+  .verdict-row.danger { background: var(--danger-bg); }
+
+  .verdict-copy { flex: 1 1 380px; min-width: 0; }
+
+  .verdict-title {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .verdict-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--slate-600);
+  }
+
+  .verdict-nums {
+    display: flex;
+    gap: 22px;
+    flex: none;
+  }
+
+  .v-num-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .v-num-lbl {
+    font-size: 11.5px;
+    color: var(--slate-600);
+  }
+
+  .v-num-val {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Сводка сумм документа */
+  .totals-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--slate-200);
+    background: var(--bg);
+  }
+
+  .tot-cell {
+    padding: 12px 24px;
+    border-right: 1px solid var(--slate-200);
+  }
+
+  .tot-cell:last-child { border-right: none; }
+
+  .tot-lbl { font-size: 12px; color: var(--slate-500); }
+
+  .tot-val {
+    margin-top: 2px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--slate-950);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tot-sub {
+    margin-top: 1px;
+    font-size: 12px;
+    color: var(--slate-500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Вкладки */
+  .tabs {
+    display: flex;
+    gap: 24px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--slate-200);
+  }
+
+  .tab-btn {
+    position: relative;
+    padding: 12px 0;
+    border: none;
+    background: transparent;
+    color: var(--slate-500);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    transition: color 140ms var(--ease);
+  }
+
+  .tab-btn:hover { color: var(--slate-950); }
+
+  .tab-btn[aria-selected="true"] {
+    color: var(--slate-950);
+    font-weight: 600;
+  }
+
+  .tab-btn[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--brand);
+  }
+
+  .tab-cnt {
+    font-size: 12px;
+    color: var(--slate-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tab-cnt.warn { color: var(--warn-ink); font-weight: 600; }
+
+  .tab-content {
+    padding: 18px 24px 24px;
+  }
+
+  /* Таблица сверки с inline diff (Ramp / Tipalti style) */
+  .table-scroll { overflow-x: auto; }
+
+  table.match-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  table.match-table th {
+    padding: 8px 12px 10px 0;
+    border-bottom: 1px solid var(--slate-200);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate-500);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  table.match-table th.r,
+  table.match-table td.r {
+    text-align: right;
+    padding-right: 18px;
+  }
+
+  table.match-table td {
+    padding: 14px 12px 14px 0;
+    border-bottom: 1px solid var(--slate-100);
+    vertical-align: top;
+  }
+
+  table.match-table tr:last-child td { border-bottom: none; }
+  table.match-table td:last-child,
+  table.match-table th:last-child { padding-right: 0; }
+
+  .pos-name {
+    font-weight: 600;
+    color: var(--slate-950);
+    line-height: 1.35;
+  }
+
+  .pos-sku {
+    margin-top: 3px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--slate-500);
+  }
+
+  .pos-sku b { color: var(--slate-800); font-weight: 500; }
+
+  .val-main {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .val-sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--slate-500);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Inline diff highlight только на проблемных значениях */
+  .diff-chip {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .diff-chip.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .diff-chip.danger { background: var(--danger-bg); color: var(--danger-ink); }
+  .diff-chip.ok { background: var(--ok-bg); color: var(--ok); }
+
+  .act-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .act-desc {
+    font-size: 12.5px;
+    color: var(--slate-600);
+    line-height: 1.4;
+    max-width: 310px;
+  }
+
+  .table-note {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--slate-100);
+    font-size: 12.5px;
+    color: var(--slate-600);
+  }
+
+  /* Вкладка «Замечания» */
+  .issue-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .issue-row {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--slate-200);
+    background: var(--bg);
+  }
+
+  .issue-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    margin-bottom: 4px;
+    font-size: 12.5px;
+  }
+
+  .issue-kind { font-weight: 600; }
+  .issue-loc { color: var(--slate-500); }
+  .issue-msg { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--slate-950); }
+
+  .issue-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  .issue-grid span { color: var(--slate-500); }
+  .issue-grid b { color: var(--slate-950); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .issue-act { margin: 0; font-size: 13px; color: var(--slate-600); }
+
+  .empty-state {
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--slate-200);
+  }
+
+  .empty-state h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .empty-state p { margin: 0; font-size: 13.5px; color: var(--slate-600); max-width: 66ch; }
+  .basis-line { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--slate-500); }
+
+  /* Вкладка «Для 1С и IT» */
+  .tech-sec + .tech-sec {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--slate-200);
+  }
+
+  .tech-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .tech-top h3 { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .tech-tag { font-family: var(--mono); font-size: 11.5px; color: var(--slate-500); }
+  .tech-note { margin: 0 0 10px; font-size: 12.5px; color: var(--slate-500); }
+
+  .btn-copy {
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--slate-200);
+    background: var(--surface);
+    color: var(--slate-800);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-copy:hover { background: var(--slate-100); }
+
+  .mcp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .mcp-card {
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--slate-200);
+    background: var(--bg);
+  }
+
+  .mcp-card code { font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: var(--slate-950); }
+  .mcp-card p { margin: 3px 0 0; font-size: 12.5px; color: var(--slate-500); }
+
+  pre.code {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 9px;
+    background: var(--slate-950);
+    color: #E2E8F0;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow: auto;
+    max-height: 360px;
+    white-space: pre;
+  }
+
+  pre.code.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .footer {
+    border-top: 1px solid var(--slate-200);
+    padding: 16px 0 28px;
+    color: var(--slate-500);
+    font-size: 12.5px;
+  }
+
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+  }
+
+  @media (max-width: 920px) {
+    .scenarios-grid, .steps { grid-template-columns: 1fr; }
+    .totals-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tot-cell:nth-child(2) { border-right: none; }
+    .tot-cell:nth-child(1), .tot-cell:nth-child(2) { border-bottom: 1px solid var(--slate-200); }
+    .mcp-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 0 14px; }
+    .doc-top, .verdict-row, .tabs, .tab-content { padding-left: 16px; padding-right: 16px; }
+    .tot-cell { padding: 10px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <noscript>Включите JavaScript для просмотра интерактивной панели. Данные отчёта находятся в файле data.js.</noscript>
+</div>
+
+<script src="./data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const report = window.RECONCILE_REPORT;
+  const app = document.getElementById("app");
+
+  if (!report || !Array.isArray(report.invoices) || report.invoices.length === 0) {
+    app.innerHTML = '<div class="container" style="padding:32px 24px"><h3>Нет данных отчёта</h3><p>Запустите <code>python -m invoice_1c.cli demo</code>, чтобы обновить <code>docs/data.js</code>.</p></div>';
+    return;
+  }
+
+  const invoices = report.invoices;
+  const byId = Object.create(null);
+  invoices.forEach(function (inv) { byId[inv.invoice_id] = inv; });
+
+  const headline = report.summary && report.summary.headline ? report.summary.headline : null;
+  const state = {
+    invoiceId: headline && byId[headline.invoice_id] ? headline.invoice_id : invoices[0].invoice_id,
+    tab: "lines"
+  };
+
+  const STATUS_META = {
+    MATCHED: { cls: "ok", cCls: "c-ok", label: "Сверка пройдена" },
+    NEEDS_REVIEW: { cls: "warn", cCls: "c-warn", label: "Нужна проверка" },
+    DUPLICATE: { cls: "info", cCls: "c-info", label: "Дубль счёта" },
+    CHECK_FAILED: { cls: "danger", cCls: "c-danger", label: "Ошибка связи с 1С" }
+  };
+
+  const CODE_RU = {
+    PRICE_MISMATCH: "Расхождение цены",
+    MATH_ERROR: "Ошибка арифметики",
+    ROUNDING_DIFF: "Расхождение округления",
+    UNKNOWN_NOMENCLATURE: "Неизвестный артикул",
+    MISSING_ORDER_LINE: "Нет строки заказа в счёте",
+    EXTRA_INVOICE_LINE: "Лишняя позиция в счёте",
+    DUPLICATE_INVOICE_LINE: "Дубль строки в счёте",
+    UNIT_MISMATCH: "Несовпадение единиц",
+    QTY_MISMATCH: "Несовпадение количества",
+    VAT_RATE_MISMATCH: "Несовпадение ставки НДС",
+    VAT_TRANSITIONAL_20: "Переходная ставка 20%",
+    UNSUPPORTED_VAT_MODE: "Неподдерживаемый режим НДС",
+    UNSUPPORTED_CURRENCY: "Неподдерживаемая валюта",
+    REVISION_CONFLICT: "Конфликт версий счёта",
+    BUYER_MISMATCH: "Другой покупатель",
+    UNKNOWN_COUNTERPARTY: "Контрагент не найден",
+    AMBIGUOUS_COUNTERPARTY: "Найдено несколько контрагентов",
+    ORDER_NOT_FOUND: "Заказ не найден",
+    AMBIGUOUS_ORDER: "Найдено несколько заказов",
+    ORDER_NOT_APPROVED: "Заказ не согласован",
+    ODATA_ERROR: "Сбой чтения 1С OData"
+  };
+
+  const SCOPE_RU = {
+    INVOICE: "Строка счёта",
+    DOCUMENT: "Документ",
+    ORDER: "Заказ 1С",
+    COUNTERPARTY: "Контрагент",
+    JOURNAL: "Журнал повторов",
+    ODATA: "1С OData"
+  };
+
+  const MONEY_FIELDS = new Set([
+    "price", "line_sum", "vat_amount", "line_total",
+    "total_base", "total_vat", "total_with_vat",
+    "order_price", "order_line_sum", "difference_no_vat", "difference_with_vat"
+  ]);
+
+  const DEMO_PDFS = {
+    invoice_01_ok: "./invoices/invoice_01_ok.pdf",
+    invoice_02_discrepancies: "./invoices/invoice_02_discrepancies.pdf",
+    invoice_03_duplicate: "./invoices/invoice_03_duplicate.pdf"
+  };
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function currencySymbol(code) {
+    if (!code || code === "RUB") return "\u00A0₽";
+    return "\u00A0" + esc(code);
+  }
+
+  function fmtMoney(raw, opts) {
+    if (raw === null || raw === undefined || raw === "") return "—";
+    const options = opts || {};
+    const text = String(raw).trim();
+    if (!/^-?\d+(\.\d+)?$/.test(text)) return esc(text);
+    const negative = text.charAt(0) === "-";
+    const abs = negative ? text.slice(1) : text;
+    const parts = abs.split(".");
+    const whole = parts[0];
+    const frac = ((parts[1] || "") + "00").slice(0, 2);
+    const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+    let prefix = negative ? "−" : "";
+    if (!negative && options.sign && Number(text) > 0) prefix = "+";
+    const suffix = options.currency === false ? "" : currencySymbol(options.currencyCode);
+    return esc(prefix + grouped + "," + frac) + suffix;
+  }
+
+  function fmtQty(raw) {
+    if (raw === null || raw === undefined || raw === "") return "—";
+    const text = String(raw).trim();
+    if (text.indexOf(".") === -1) return esc(text);
+    const parts = text.split(".");
+    const frac = parts[1].replace(/0+$/, "");
+    return esc(frac ? parts[0] + "," + frac : parts[0]);
+  }
+
+  function fmtFieldValue(field, raw, currencyCode) {
+    if (raw === null || raw === undefined || raw === "") return "—";
+    if (field && MONEY_FIELDS.has(field)) return fmtMoney(raw, { currencyCode: currencyCode });
+    if (field === "quantity") return fmtQty(raw);
+    return esc(raw);
+  }
+
+  function fmtDateRu(iso) {
+    if (!iso || typeof iso !== "string") return "—";
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? esc(m[3] + "." + m[2] + "." + m[1]) : esc(iso);
+  }
+
+  function numOrNull(raw) {
+    if (raw === null || raw === undefined || raw === "") return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function formatBasis(basis) {
+    if (!basis) return "";
+    if (Array.isArray(basis)) return basis.map(String).join(" · ");
+    return String(basis);
+  }
+
+  function iconSvg(kind) {
+    if (kind === "ok") {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    }
+    if (kind === "warn" || kind === "danger") {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+    }
+    if (kind === "info") {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>';
+    }
+    return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  }
+
+  function lineStatusInfo(row) {
+    const pDiff = numOrNull(row.price_difference_no_vat);
+    if (row.line_status === "PRICE_MISMATCH") {
+      if (pDiff !== null && pDiff < 0) return { cls: "c-ok", chip: "ok", label: "Цена ниже заказа" };
+      if (pDiff !== null && pDiff > 0) return { cls: "c-warn", chip: "warn", label: "Цена выше заказа" };
+      return { cls: "c-warn", chip: "warn", label: "Цена отличается" };
+    }
+    const map = {
+      MATCHED: { cls: "c-ok", chip: "ok", label: "Совпадает с заказом" },
+      NOT_COMPARED: { cls: "c-muted", chip: "", label: "Не сверялась" },
+      NEEDS_REVIEW: { cls: "c-warn", chip: "warn", label: "Нужна проверка" },
+      MATH_ERROR: { cls: "c-danger", chip: "danger", label: "Ошибка в сумме" },
+      ROUNDING_DIFF: { cls: "c-warn", chip: "warn", label: "Округление" },
+      UNKNOWN_NOMENCLATURE: { cls: "c-warn", chip: "warn", label: "Нет в справочнике" },
+      EXTRA_INVOICE_LINE: { cls: "c-warn", chip: "warn", label: "Лишняя позиция" },
+      DUPLICATE_INVOICE_LINE: { cls: "c-warn", chip: "warn", label: "Дубль строки" },
+      UNIT_MISMATCH: { cls: "c-warn", chip: "warn", label: "Другая ед. изм." },
+      QTY_MISMATCH: { cls: "c-warn", chip: "warn", label: "Другое количество" },
+      VAT_RATE_MISMATCH: { cls: "c-warn", chip: "warn", label: "Другая ставка НДС" },
+      ORDER_LINE_MATH_ERROR: { cls: "c-danger", chip: "danger", label: "Ошибка в заказе" }
+    };
+    return map[row.line_status] || { cls: "c-warn", chip: "warn", label: row.line_status };
+  }
+
+  function positivePriceLines(inv) {
+    return (inv.line_reconciliations || []).filter(function (row) {
+      const d = numOrNull(row.price_difference_no_vat);
+      return d !== null && d > 0;
+    });
+  }
+
+  function renderSteps(inv) {
+    const val = inv.validation || {};
+    const orderLookup = inv.order_lookup || {};
+    const journal = inv.journal || {};
+    const discs = inv.discrepancies || [];
+
+    const step1Ok = val.math_ok !== false && val.vat_mode_supported !== false && val.vat_rates_recognized !== false;
+    const step1Kind = step1Ok ? "ok" : "danger";
+    const step1Desc = step1Ok
+      ? "Арифметика и НДС сошлись до копейки"
+      : "Найдены ошибки в суммах или режиме НДС";
+
+    let step2Kind = "ok";
+    let step2Desc = orderLookup.order
+      ? "Заказ " + orderLookup.order.number + " подтверждён, позиции совпали"
+      : "Заказ не найден";
+    if (inv.status === "CHECK_FAILED") {
+      step2Kind = "danger";
+      step2Desc = "Технический сбой при чтении 1С OData";
+    } else if (inv.status === "DUPLICATE" && !orderLookup.order) {
+      step2Kind = "muted";
+      step2Desc = "Остановлено раньше — найден дубль";
+    } else if (!orderLookup.order) {
+      step2Kind = "warn";
+      step2Desc = orderLookup.reason || "Заказ в 1С не сопоставлен";
+    } else if (discs.some(function (d) { return d.scope === "ORDER" || d.code === "PRICE_MISMATCH" || d.code === "UNKNOWN_NOMENCLATURE" || d.code === "MISSING_ORDER_LINE" || d.code === "QTY_MISMATCH" || d.code === "UNIT_MISMATCH" || d.code === "VAT_RATE_MISMATCH"; })) {
+      step2Kind = "warn";
+      step2Desc = "Заказ " + orderLookup.order.number + " найден, есть расхождения";
+    }
+
+    let step3Kind = "ok";
+    let step3Desc = "Повторов в локальном журнале нет";
+    if (journal.status === "DUPLICATE" || inv.status === "DUPLICATE") {
+      step3Kind = "info";
+      step3Desc = "Найден точный повтор (" + (journal.journal_id || "журнал") + ")";
+    } else if (journal.status === "REVISION_CONFLICT" || discs.some(function (d) { return d.code === "REVISION_CONFLICT"; })) {
+      step3Kind = "danger";
+      step3Desc = "Конфликт версий с ранее сохранённым счётом";
+    }
+
+    return (
+      '<div class="steps" aria-label="Этапы проверки">' +
+        '<div class="step"><span class="step-icon ' + step1Kind + '">' + iconSvg(step1Kind) + '</span><div><div class="step-title">1. PDF и арифметика</div><div class="step-desc">' + esc(step1Desc) + "</div></div></div>" +
+        '<div class="step"><span class="step-icon ' + step2Kind + '">' + iconSvg(step2Kind) + '</span><div><div class="step-title">2. Сверка с заказом 1С</div><div class="step-desc">' + esc(step2Desc) + "</div></div></div>" +
+        '<div class="step"><span class="step-icon ' + step3Kind + '">' + iconSvg(step3Kind) + '</span><div><div class="step-title">3. Проверка на дубли</div><div class="step-desc">' + esc(step3Desc) + "</div></div></div>" +
+      "</div>"
+    );
+  }
+
+  function renderVerdict(inv) {
+    const h = inv.invoice || {};
+    const cur = h.currency || "RUB";
+    const sm = STATUS_META[inv.status] || { cls: "warn", cCls: "c-warn", label: inv.status };
+    const discs = inv.discrepancies || [];
+
+    if (inv.status === "MATCHED") {
+      return (
+        '<div class="verdict-row ok">' +
+          '<div class="verdict-copy">' +
+            '<p class="verdict-title c-ok">Сверка пройдена — можно передавать в оплату</p>' +
+            '<p class="verdict-desc">Все ' + esc((inv.lines || []).length) + " позиции совпали с заказом " + esc(h.order_number || "1С") + " до копейки (включая маппинг артикула поставщика AS-901 → INT-001).</p>" +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    if (inv.status === "DUPLICATE") {
+      const jid = inv.journal && inv.journal.journal_id ? inv.journal.journal_id : "локальный журнал";
+      return (
+        '<div class="verdict-row info">' +
+          '<div class="verdict-copy">' +
+            '<p class="verdict-title c-info">Оплату остановить — найден точный повтор счёта</p>' +
+            '<p class="verdict-desc">Полностью совпадает с записью локального журнала ' + esc(jid) + " (покупатель, поставщик, номер, дата, суммы и состав строк).</p>" +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    if (inv.status === "CHECK_FAILED") {
+      return (
+        '<div class="verdict-row danger">' +
+          '<div class="verdict-copy">' +
+            '<p class="verdict-title c-danger">Ошибка связи с 1С OData — сверка не завершена</p>' +
+            '<p class="verdict-desc">Позиции PDF разобраны и сохранены в таблице ниже. Повторите сверку после восстановления доступа к OData.</p>' +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    const overNoVat = numOrNull(inv.totals && inv.totals.price_overpayment_no_vat);
+    const overWithVat = numOrNull(inv.totals && inv.totals.price_overpayment_with_vat);
+    const rate = inv.totals && inv.totals.price_overpayment_vat_rate ? inv.totals.price_overpayment_vat_rate + "%" : "";
+    const posLines = positivePriceLines(inv);
+
+    let title = "Оплату остановить — требуется проверка (" + discs.length + " замечан.)";
+    let desc = "Изучите подсвеченные ячейки в таблице ниже перед согласованием оплаты.";
+    let numsHtml = "";
+
+    if (overNoVat !== null && overNoVat > 0) {
+      if (posLines.length === 1) {
+        title = "Оплату остановить — завышена цена по строке " + posLines[0].line_number;
+        desc = "Разница посчитана по строке " + posLines[0].line_number + " (не общий перерасход по счёту). Остальные замечания показаны отдельно.";
+      } else {
+        title = "Оплату остановить — найдено завышение цены по " + (posLines.length || "нескольким") + " позициям";
+        desc = "Показана сумма положительных ценовых отклонений. Остальные замечания вынесены отдельно.";
+      }
+      numsHtml =
+        '<div class="verdict-nums">' +
+          '<div class="v-num-box"><span class="v-num-lbl">без НДС</span><span class="v-num-val c-warn">+' + fmtMoney(inv.totals.price_overpayment_no_vat, { currencyCode: cur }) + "</span></div>" +
+          (overWithVat !== null && overWithVat > 0
+            ? '<div class="v-num-box"><span class="v-num-lbl">с НДС ' + esc(rate) + '</span><span class="v-num-val">+' + fmtMoney(inv.totals.price_overpayment_with_vat, { currencyCode: cur }) + "</span></div>"
+            : "") +
+        "</div>";
+    }
+
+    return (
+      '<div class="verdict-row ' + sm.cls + '">' +
+        '<div class="verdict-copy">' +
+          '<p class="verdict-title ' + sm.cCls + '">' + esc(title) + "</p>" +
+          '<p class="verdict-desc">' + esc(desc) + "</p>" +
+        "</div>" +
+        numsHtml +
+      "</div>"
+    );
+  }
+
+  function renderLines(inv) {
+    const h = inv.invoice || {};
+    const cur = h.currency || "RUB";
+    const order = (inv.order_lookup && inv.order_lookup.order) || null;
+    const orderCur = (order && order.currency) || cur;
+    const rows = inv.line_reconciliations || [];
+
+    if (rows.length === 0) {
+      return '<div class="empty-state"><h3>Позиции не извлечены</h3><p>Откройте вкладку «Замечания», чтобы увидеть причину остановки.</p></div>';
+    }
+
+    const tbody = rows.map(function (row) {
+      const info = lineStatusInfo(row);
+      const rowOrderCur = row.order_currency || orderCur;
+
+      const sku = row.nomenclature_code
+        ? esc(row.article) + " → <b>" + esc(row.nomenclature_code) + "</b>"
+        : '<span class="c-warn">' + esc(row.article) + " · нет в 1С</span>";
+
+      const invCell =
+        '<div class="val-main">' + fmtMoney(row.line_sum, { currencyCode: cur }) + "</div>" +
+        '<div class="val-sub">' + fmtQty(row.quantity) + " " + esc(row.unit) + " × " + fmtMoney(row.price, { currencyCode: cur }) + "</div>";
+
+      const ordCell = row.order_line_number !== null && row.order_line_number !== undefined
+        ? '<div class="val-main">' + fmtMoney(row.order_line_sum, { currencyCode: rowOrderCur }) + "</div>" +
+          '<div class="val-sub">' + fmtQty(row.order_quantity) + " " + esc(row.order_unit) + " × " + fmtMoney(row.order_price, { currencyCode: rowOrderCur }) + "</div>"
+        : '<div class="val-main c-muted">—</div><div class="val-sub">нет в заказе</div>';
+
+      const dNoVat = numOrNull(row.difference_no_vat);
+      const dWithVat = numOrNull(row.difference_with_vat);
+      let diffCell = '<div class="val-main c-muted">—</div>';
+      if (dNoVat !== null) {
+        const chipCls = dNoVat > 0 ? (row.line_status === "MATH_ERROR" ? "danger" : "warn") : (dNoVat < 0 ? "ok" : "");
+        const mainText = fmtMoney(row.difference_no_vat, { sign: true, currencyCode: cur });
+        diffCell =
+          (chipCls ? '<span class="diff-chip ' + chipCls + '">' + mainText + "</span>" : '<div class="val-main c-muted">' + mainText + "</div>") +
+          (dWithVat !== null ? '<div class="val-sub">' + fmtMoney(row.difference_with_vat, { sign: true, currencyCode: cur }) + " с НДС</div>" : "");
+      } else if (dWithVat !== null) {
+        diffCell = '<div class="val-main">' + fmtMoney(row.difference_with_vat, { sign: true, currencyCode: cur }) + " с НДС</div>";
+      }
+
+      return (
+        "<tr>" +
+          '<td><div class="pos-name">' + esc(row.line_number) + ". " + esc(row.name) + '</div><div class="pos-sku">' + sku + "</div></td>" +
+          '<td class="r">' + invCell + "</td>" +
+          '<td class="r">' + ordCell + "</td>" +
+          '<td class="r">' + diffCell + "</td>" +
+          '<td><div class="act-label ' + info.cls + '">' + esc(info.label) + "</div>" +
+            (row.action ? '<div class="act-desc">' + esc(row.action) + "</div>" : "") +
+          "</td>" +
+        "</tr>"
+      );
+    }).join("");
+
+    const missingOrder = (inv.discrepancies || []).filter(function (d) { return d.code === "MISSING_ORDER_LINE"; });
+    const note = missingOrder.length > 0
+      ? '<div class="table-note">Дополнительно: в заказе 1С есть незакрытые позиции (' + esc(missingOrder.length) + ' шт.) — смотрите вкладку «Замечания».</div>'
+      : "";
+
+    return (
+      '<div class="table-scroll">' +
+        '<table class="match-table">' +
+          "<thead><tr>" +
+            "<th>Позиция и артикул</th>" +
+            '<th class="r">В счёте</th>' +
+            '<th class="r">В заказе 1С</th>' +
+            '<th class="r">Разница</th>' +
+            "<th>Статус и действие</th>" +
+          "</tr></thead>" +
+          "<tbody>" + tbody + "</tbody>" +
+        "</table>" +
+      "</div>" +
+      note
+    );
+  }
+
+  function renderIssues(inv) {
+    const h = inv.invoice || {};
+    const cur = h.currency || "RUB";
+    const discs = inv.discrepancies || [];
+
+    if (discs.length === 0) {
+      if (inv.status === "DUPLICATE" && inv.journal) {
+        const basisText = formatBasis(inv.journal.basis);
+        return (
+          '<div class="empty-state">' +
+            "<h3>Точный повтор счёта (" + esc(inv.journal.journal_id || "локальный журнал") + ")</h3>" +
+            "<p>Ошибок в математике нет, но счёт уже зарегистрирован в локальном журнале (это локальный ID журнала, не Ref_Key в 1С).</p>" +
+            (basisText ? '<div class="basis-line">Основание: ' + esc(basisText) + "</div>" : "") +
+          "</div>"
+        );
+      }
+      return (
+        '<div class="empty-state">' +
+          "<h3>Замечаний нет</h3>" +
+          "<p>Реквизиты, арифметика, НДС и позиции полностью совпали с согласованным заказом в 1С.</p>" +
+        "</div>"
+      );
+    }
+
+    return '<div class="issue-list">' + discs.map(function (d) {
+      const loc = [];
+      if (d.scope) loc.push(SCOPE_RU[d.scope] || d.scope);
+      if (d.line_number) loc.push("строка счёта " + d.line_number);
+      if (d.order_line_number) loc.push("строка заказа " + d.order_line_number);
+      if (d.article) loc.push("артикул " + d.article);
+
+      const actCur = d.currency || cur;
+      const expCur = (d.order_currency && d.code !== "MATH_ERROR" && d.code !== "ROUNDING_DIFF")
+        ? d.order_currency
+        : actCur;
+      let diffText = "—";
+      if (d.difference_no_vat !== null && d.difference_no_vat !== undefined) {
+        diffText = fmtMoney(d.difference_no_vat, { sign: true, currencyCode: actCur });
+        if (d.difference_with_vat !== null && d.difference_with_vat !== undefined) {
+          diffText += " (" + fmtMoney(d.difference_with_vat, { sign: true, currencyCode: actCur }) + " с НДС)";
+        }
+      } else if (d.difference_with_vat !== null && d.difference_with_vat !== undefined) {
+        diffText = fmtMoney(d.difference_with_vat, { sign: true, currencyCode: actCur }) + " с НДС";
+      }
+
+      const kindCls = d.code === "MATH_ERROR" || d.code === "REVISION_CONFLICT" ? "c-danger" : "c-warn";
+      return (
+        '<div class="issue-row">' +
+          '<div class="issue-head">' +
+            '<span class="issue-kind ' + kindCls + '">' + esc(CODE_RU[d.code] || d.code) + "</span>" +
+            '<span class="issue-loc">' + esc(loc.join(" · ")) + "</span>" +
+          "</div>" +
+          '<p class="issue-msg">' + esc(d.message) + "</p>" +
+          '<div class="issue-grid">' +
+            "<div><span>Ожидалось: </span><b>" + fmtFieldValue(d.field, d.expected, expCur) + "</b></div>" +
+            "<div><span>Факт: </span><b>" + fmtFieldValue(d.field, d.actual, actCur) + "</b></div>" +
+            "<div><span>Разница: </span><b>" + diffText + "</b></div>" +
+          "</div>" +
+          '<p class="issue-act">Действие: ' + esc(d.action) + "</p>" +
+        "</div>"
+      );
+    }).join("") + "</div>";
+  }
+
+  function renderTech(inv) {
+    const odata = report.odata_example || {};
+    const mcp = report.mcp_example || {};
+    const jsonStr = JSON.stringify(inv, null, 2);
+
+    const tools = (mcp.tools || []).map(function (t) {
+      return '<div class="mcp-card"><code>' + esc(t.name) + "</code><p>" + esc(t.description) + "</p></div>";
+    }).join("");
+
+    return (
+      '<div class="tech-sec">' +
+        '<div class="tech-top"><h3>Запрос 1С:УТ 11.5 OData v3 (только чтение)</h3><span class="tech-tag">GET · Accept: application/json</span></div>' +
+        '<p class="tech-note">' + esc(odata.note || "Синтетический профиль УТ 11.5, экранирование строк и $top=2 для выявления неоднозначности.") + "</p>" +
+        '<pre class="code wrap">' + esc((odata.method || "GET") + " " + (odata.url || "")) + "</pre>" +
+      "</div>" +
+      '<div class="tech-sec">' +
+        '<div class="tech-top"><h3>MCP-сервер для AI-агента (stdio, read-only)</h3><span class="tech-tag">закрытый список ID · статус: ' + esc(inv.status) + "</span></div>" +
+        '<div class="mcp-grid">' + tools + "</div>" +
+        '<pre class="code">' + esc(JSON.stringify(mcp.call || {}, null, 2)) + "</pre>" +
+      "</div>" +
+      '<div class="tech-sec">' +
+        '<div class="tech-top"><h3>JSON выбранного счёта</h3><button type="button" class="btn-copy" id="copy-json-btn">Скопировать JSON</button></div>' +
+        '<pre class="code" id="json-view">' + esc(jsonStr) + "</pre>" +
+      "</div>"
+    );
+  }
+
+  function render() {
+    const inv = byId[state.invoiceId] || invoices[0];
+    const h = inv.invoice || {};
+    const cur = h.currency || "RUB";
+    const order = (inv.order_lookup && inv.order_lookup.order) || null;
+    const orderCur = (order && order.currency) || cur;
+    const discs = inv.discrepancies || [];
+    const pdfHref = DEMO_PDFS[inv.invoice_id] || "";
+
+    const orderSum = order ? fmtMoney(order.total_with_vat, { currencyCode: orderCur }) : "—";
+    const orderNote = order
+      ? esc(order.number) + " · " + esc(order.status || "—")
+      : esc((inv.order_lookup && inv.order_lookup.reason) || "не сопоставлен");
+
+    const scenariosHtml = invoices.map(function (item) {
+      const ih = item.invoice || {};
+      const active = item.invoice_id === state.invoiceId;
+      const sm = STATUS_META[item.status] || { cCls: "c-muted", label: item.status };
+      const over = numOrNull(item.totals && item.totals.price_overpayment_with_vat);
+      const rightNote = over && over > 0
+        ? '<span class="c-warn num">+' + fmtMoney(item.totals.price_overpayment_with_vat, { currencyCode: ih.currency }) + "</span>"
+        : (item.status === "DUPLICATE" ? '<span class="c-info">повтор</span>' : "");
+      return (
+        '<button type="button" role="tab" aria-selected="' + (active ? "true" : "false") + '" class="sc-btn' + (active ? " active" : "") + '" data-select-invoice="' + esc(item.invoice_id) + '">' +
+          '<div class="sc-top"><span class="sc-num">Счёт ' + esc(ih.invoice_number_raw || item.invoice_id) + '</span><span class="sc-sum">' + (ih.total_with_vat ? fmtMoney(ih.total_with_vat, { currencyCode: ih.currency }) : "—") + "</span></div>" +
+          '<div class="sc-vendor">' + esc(ih.seller_name || "Не разобран") + (ih.order_number ? " · заказ " + esc(ih.order_number) : "") + "</div>" +
+          '<div class="sc-foot"><span class="' + sm.cCls + '">' + esc(sm.label) + "</span>" + rightNote + "</div>" +
+        "</button>"
+      );
+    }).join("");
+
+    let body = "";
+    if (state.tab === "lines") body = renderLines(inv);
+    else if (state.tab === "issues") body = renderIssues(inv);
+    else body = renderTech(inv);
+
+    app.innerHTML =
+      '<header class="header">' +
+        '<div class="container header-row">' +
+          '<div class="header-title-group">' +
+            '<p class="header-title">Сверка PDF-счетов с заказами 1С</p>' +
+            '<span class="header-sub">УТ 11.5 OData v3 · только чтение · вымышленные данные</span>' +
+          "</div>" +
+          '<div class="header-actions">' +
+            '<a class="btn-excel" href="./reconcile_report.xlsx" download>Скачать Excel (3 счёта)</a>' +
+          "</div>" +
+        "</div>" +
+      "</header>" +
+      '<section class="scenarios-bar" aria-label="Выбор демо-счёта">' +
+        '<div class="container"><div class="scenarios-grid" role="tablist">' + scenariosHtml + "</div></div>" +
+      "</section>" +
+      '<main class="main">' +
+        '<div class="container">' +
+          renderSteps(inv) +
+          '<section class="workspace-card" aria-label="Результат сверки">' +
+            '<div class="doc-top">' +
+              '<div class="doc-top-left">' +
+                '<h1 class="doc-h1">Счёт ' + esc(h.invoice_number_raw || inv.invoice_id) + (h.invoice_date ? " от " + fmtDateRu(h.invoice_date) : "") + "</h1>" +
+                '<p class="doc-meta">' +
+                  "<span>Поставщик: <b>" + esc(h.seller_name || "—") + "</b> (ИНН " + esc(h.seller_inn || "—") + ")</span>" +
+                  "<span>Покупатель: <b>" + esc(h.buyer_name || "—") + "</b></span>" +
+                  "<span>Заказ 1С: <b>" + esc(h.order_number || "—") + "</b></span>" +
+                "</p>" +
+              "</div>" +
+              '<div class="doc-top-right">' +
+                (pdfHref ? '<a class="btn-pdf" href="' + esc(pdfHref) + '" target="_blank" rel="noopener">Открыть PDF-счёт</a>' : "") +
+              "</div>" +
+            "</div>" +
+            renderVerdict(inv) +
+            '<div class="totals-bar">' +
+              '<div class="tot-cell"><div class="tot-lbl">Сумма без НДС</div><div class="tot-val">' + fmtMoney(h.total_base, { currencyCode: cur }) + '</div><div class="tot-sub">' + esc(h.vat_mode_raw || "—") + "</div></div>" +
+              '<div class="tot-cell"><div class="tot-lbl">НДС в счёте</div><div class="tot-val">' + fmtMoney(h.total_vat, { currencyCode: cur }) + '</div><div class="tot-sub">Валюта: ' + esc(cur) + "</div></div>" +
+              '<div class="tot-cell"><div class="tot-lbl">К оплате по счёту</div><div class="tot-val">' + fmtMoney(h.total_with_vat, { currencyCode: cur }) + '</div><div class="tot-sub">Позиций: ' + esc((inv.lines || []).length) + "</div></div>" +
+              '<div class="tot-cell"><div class="tot-lbl">Заказ в 1С</div><div class="tot-val">' + orderSum + '</div><div class="tot-sub">' + orderNote + "</div></div>" +
+            "</div>" +
+            '<nav class="tabs" role="tablist" aria-label="Разделы счёта">' +
+              '<button type="button" class="tab-btn" role="tab" aria-selected="' + (state.tab === "lines" ? "true" : "false") + '" data-tab="lines">Позиции счёта <span class="tab-cnt">' + esc((inv.line_reconciliations || []).length) + "</span></button>" +
+              '<button type="button" class="tab-btn" role="tab" aria-selected="' + (state.tab === "issues" ? "true" : "false") + '" data-tab="issues">Замечания <span class="tab-cnt' + (discs.length > 0 ? " warn" : "") + '">' + esc(discs.length) + "</span></button>" +
+              '<button type="button" class="tab-btn" role="tab" aria-selected="' + (state.tab === "tech" ? "true" : "false") + '" data-tab="tech">Для 1С и IT</button>' +
+            "</nav>" +
+            '<div class="tab-content">' + body + "</div>" +
+          "</section>" +
+        "</div>" +
+      "</main>" +
+      '<footer class="footer"><div class="container footer-row"><span>Вымышленные данные · локальная имитация 1С:УТ 11.5 OData v3 · без записи в 1С</span><span>Статическая панель · открывается локально и на GitHub Pages</span></div></footer>';
+
+    bindEvents();
+  }
+
+  function bindEvents() {
+    app.querySelectorAll("[data-select-invoice]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-select-invoice");
+        if (id && byId[id]) {
+          state.invoiceId = id;
+          render();
+        }
+      });
+    });
+
+    app.querySelectorAll("[data-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.tab = btn.getAttribute("data-tab") || "lines";
+        render();
+      });
+    });
+
+    const copyBtn = document.getElementById("copy-json-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        const pre = document.getElementById("json-view");
+        if (!pre) return;
+        const text = pre.textContent || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = "Скопировано";
+            setTimeout(function () { copyBtn.textContent = "Скопировать JSON"; }, 1500);
+          });
+        }
+      });
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
